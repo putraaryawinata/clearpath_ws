@@ -225,6 +225,23 @@ platform:
     protocol: proton
 
 sensors:
+  camera:
+    - model: intel_realsense
+      urdf_enabled: true
+      launch_enabled: true
+      parent: default_mount
+      xyz: [0.16, 0.0, 0.08]
+      rpy: [0.0, 0.0, 0.0]
+      ros_parameters:
+        intel_realsense:
+          camera_name: camera_0
+          device_type: d435
+          serial_no: "0"
+          enable_color: true
+          rgb_camera.color_profile: 640,480,30
+          enable_depth: true
+          depth_module.depth_profile: 640,480,30
+          pointcloud.enable: true
   lidar3d:
     - model: velodyne_lidar
       urdf_enabled: true
@@ -694,6 +711,30 @@ sensors:
 ```
 
 Relaunch simulation after editing `robot.yaml`.
+
+### Problem: RGB-D camera topics are missing
+
+Check `robot.yaml`:
+
+```bash
+cat ~/clearpath/robot.yaml
+```
+
+Make sure this section exists:
+
+```yaml
+sensors:
+  camera:
+    - model: intel_realsense
+```
+
+Relaunch simulation after editing `robot.yaml`, then check:
+
+```bash
+ros2 topic list | grep /j100_0000/sensors/camera_0
+ros2 topic echo /j100_0000/sensors/camera_0/depth/image --once
+ros2 topic echo /j100_0000/sensors/camera_0/points --once
+```
 
 ### Problem: LiDAR topic exists but RViz shows no points
 
